@@ -41,3 +41,18 @@ test('la meta seleccionada es real, del negocio y vigente; la elección no escri
 test('cada cambio de sección de Usuario anima una vez y el mismo destino no reinicia el efecto',()=>{
  const h=harness();h.ui.update({identity:identity('one'),snapshot:snapshot(80)});h.ui.onNavigate('calendar');assert.equal(h.motions.at(-1),'calendar');const count=h.motions.length;h.ui.onNavigate('calendar');assert.equal(h.motions.length,count);h.ui.onNavigate('rewards');assert.equal(h.motions.at(-1),'rewards');h.ui.clear();h.ui.onNavigate('home');assert.equal(h.motions.at(-1),'stop');
 });
+
+test('un motivo comercial del negocio elegido conserva la salida y muestra condiciones reales',()=>{
+ const h=harness(),state=snapshot(90);
+ state.visits.push({id:'my-visit',club_id:'a',arrived_at:'2026-11-25T19:59:00Z',departed_at:null,confirmed_at:null});
+ h.ui.update({identity:identity('one'),snapshot:state});
+ const promo={title:'Descuento <real>',club_id:'a',active:true,promotion_kind:'discount',value:15,starts_at:'2026-11-25T00:00:00Z',ends_at:'2026-12-10T00:00:00Z'};
+ h.ui.updateStudio({userId:'one',state:{settings:[],challenges:[],claims:[],promotions:[{...promo,club_id:'b',title:'Otra empresa'},promo],movements:[],appointments:[]}});
+ const hero=h.node('customer-hero').innerHTML;
+ assert.match(hero,/A una visita de tu meta/);
+ assert.match(hero,/data-next="promotion"/);
+ assert.match(hero,/Descuento &lt;real&gt;/);
+ assert.match(hero,/15% de descuento/);
+ assert.match(hero,/data-action="depart" data-club="a" data-id="my-visit"/);
+ assert.doesNotMatch(hero,/Otra empresa/);
+});

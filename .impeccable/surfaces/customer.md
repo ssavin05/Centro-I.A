@@ -63,3 +63,11 @@ Frontend 3.5 local, sin publicación acreditada y sin migraciones nuevas. El det
 ## Barra de calidad
 
 Contraste, etiquetas, foco, controles de44px, composición1440/768/390 y estado vacío. Confirmaciones reales para toda escritura, escape de datos, identidad limpia al salir y objetivos seleccionados solo en memoria. Verificación de reglas derivadas y recorridos de navegador; revisión independiente limitada a evidencia capturada. No declarar activación/publicación o auditoría integral por cambios visuales.
+
+## Extensión 3.9
+
+El inicio añade un motivo para volver que se adapta al negocio. El orden es recogida de canje, cita futura, reto listo, reto a una visita, promoción vigente o puntos por visita. La hora de una próxima llegada se distingue de la hora de una cita. La tarjeta de premio solo anuncia que falta una visita si los puntos de una visita confirmada bastarían para alcanzar la meta.
+
+La meta combina azul noche, azul océano y dorado. La recogida y las promociones usan tonos cálidos, el calendario azul cielo y los retos azul turquesa. Los arcos son decorativos y entran una vez por cambio de meta, dentro de la secuencia de hasta 620 ms. En móvil, elegir un negocio mantiene su botón a la vista en la tira.
+
+La revisión local cubrió el premio y la promoción en escritorio y móvil, y la cita con horario de próxima llegada en tablet. Las capturas de prueba están en `.impeccable/review/v39/`.
