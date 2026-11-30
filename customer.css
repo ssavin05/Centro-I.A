@@ -177,3 +177,109 @@
  .is-customer .studio-menu:popover-open{animation:none}
  .is-customer :is(.customer-shortcuts button,.customer-places button,.customer-reward-filters button,.customer-goal-options button,.button):active:not(:disabled),.is-customer .reward-ticket:hover .reward-art>.app-icon{transform:none}
 }
+
+/* Usuario: cada color identifica el siguiente paso. */
+.is-customer {
+ --customer-ink: #081c3f;
+ --customer-canvas: #e7f2ff;
+ background: var(--customer-canvas);
+}
+.customer-feature,
+.customer-feature[data-reward-state="ready"] {
+ background: radial-gradient(ellipse at 94% 10%, #235c91 0, transparent 57%),
+             linear-gradient(118deg, #081c3f 22%, #12366e 78%, #224e91);
+}
+.customer-feature[data-reward-state="near"] {
+ background: radial-gradient(ellipse at 94% 10%, #235c91 0, transparent 57%),
+             linear-gradient(118deg, #081c3f 20%, #123b67 84%, #245883);
+}
+.customer-orbit {
+ position: absolute;
+ z-index: -1;
+ inset: 0;
+ pointer-events: none;
+ border-radius: inherit;
+ background:
+  radial-gradient(ellipse 38% 80% at 100% -6%, transparent 92%, #b1dcff24 93% 93.6%, transparent 94.5%),
+  radial-gradient(ellipse 30% 69% at 100% -6%, transparent 91%, #b1dcff22 92% 92.6%, transparent 94%),
+  radial-gradient(ellipse 23% 58% at 100% -6%, transparent 92%, #b1dcff20 93% 93.6%, transparent 95%);
+}
+.customer-feature-heading {position:relative}
+.customer-feature-heading p {overflow-wrap:anywhere}
+.customer-feature[data-reward-state] :is(.customer-feature-heading p,.customer-reward-focus p,.customer-balance,.customer-distance,.customer-feature-actions>span) {color:#eaf5ff}
+.customer-feature[data-reward-state] :is(.customer-goal-state,.customer-distance strong) {color:#fff0bf}
+.customer-gift {
+ background: linear-gradient(150deg, #ffe8ab 10%, #f1bd54 90%);
+ box-shadow: 0 10px 26px -12px #000b;
+}
+.customer-feature .customer-meter>span {background:linear-gradient(90deg,#efaf45,#ffde83 72%,#fff0bd)}
+.customer-places button {max-width:min(310px,100%);border-color:#9fbdde}
+.customer-places button[aria-pressed="true"] {background:#f5ce76;color:#182d48;border-color:#a96e20}
+.customer-shortcuts button[data-customer="open-rewards"] {background:#ffebba;color:#4d330e}
+.customer-shortcuts button[data-go="calendar"] {background:#cdeaff;color:#113b65}
+.customer-shortcuts button[data-go="explore"] {background:#e2edff;color:#253f74}
+.customer-next[data-next] {
+ --next-ink:#123b66;
+ --next-icon:#163e70;
+ --next-edge:#8bb3d6;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:15px;
+ background:linear-gradient(150deg,#e2f5ff,#b8dfff);
+ color:var(--next-ink);
+}
+.customer-next[data-next="pickup"] {
+ --next-ink:#49310f;--next-icon:#654314;--next-edge:#bd924d;
+ background:linear-gradient(150deg,#fff4d9,#ffd879);
+}
+.customer-next[data-next^="challenge"] {
+ --next-ink:#143b5a;--next-icon:#18566f;--next-edge:#78adbb;
+ background:linear-gradient(150deg,#e0f6f6,#b9e4ec);
+}
+.customer-next[data-next="promotion"] {
+ --next-ink:#523411;--next-icon:#734714;--next-edge:#bd9257;
+ background:linear-gradient(150deg,#fff7e0,#ffdf9b);
+}
+.customer-next[data-next="visit"] {background:linear-gradient(150deg,#e3eeff,#c9dcff)}
+.customer-next-mark {
+ width:51px;height:51px;
+ flex-shrink:0;
+ border-radius:11px;
+ background:var(--next-icon);
+ color:#fff;
+ display:grid;
+ place-items:center;
+}
+.customer-next-mark .app-icon {width:27px;height:27px}
+.customer-next-copy {min-width:0}
+.customer-next[data-next] :is(h2,h3,p,small) {color:var(--next-ink);overflow-wrap:anywhere}
+.customer-next[data-next] h2 {margin:0 0 8px;line-height:1.2}
+.customer-next[data-next] h3 {margin:0 0 9px}
+.customer-next[data-next] p {margin:0 0 8px}
+.customer-next[data-next] .customer-next-value {font-size:1.32rem;line-height:1.2;font-weight:800}
+.customer-next-actions {margin-top:auto;width:100%}
+.customer-next[data-next] .button {
+ max-width:100%;
+ white-space:normal;
+ min-height:44px;
+ margin-top:0;
+ padding:9px 14px;
+ border-color:var(--next-edge);
+ color:var(--next-ink);
+}
+.customer-next-actions>.button:not([data-action]) {background:var(--next-icon);border-color:var(--next-icon);color:white}
+.customer-next-visit {margin-top:12px;padding-top:12px;border-top:1px solid var(--next-edge)}
+.customer-next-actions small {display:block;margin-top:8px}
+@media(max-width:760px) {
+ .customer-next[data-next] {display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px 13px}
+ .customer-next-mark {width:40px;height:43px}
+ .customer-next-mark .app-icon {width:22px;height:22px}
+ .customer-next-actions {grid-column:2}
+ .customer-next-visit {margin-top:10px;padding-top:10px}
+}
+@media(max-width:600px) {
+ .customer-places button {max-width:min(265px,100%)}
+ .customer-feature-heading h2 {max-width:19ch}
+ .customer-feature[data-reward-state="near"] .customer-distance {margin-bottom:15px}
+}

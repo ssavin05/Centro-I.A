@@ -13,6 +13,10 @@ export function createCustomerMotion(){
     const feature=document.querySelector('#customer-hero .customer-feature');
     play(feature,[{clipPath:'inset(0 3% 0 0)',opacity:.88},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:360});
     play(feature?.querySelector('.customer-gift')||feature?.querySelector('.customer-emblem'),[{transform:'rotate(-9deg) scale(.92)'},{transform:'rotate(3deg) scale(1.02)',offset:.65},{transform:'rotate(0) scale(1)'}],{duration:540});
+    play(feature?.querySelector('.customer-orbit'),[
+     {opacity:.2,clipPath:'inset(0 0 0 54%)'},
+     {opacity:1,clipPath:'inset(0 0 0 0)'},
+    ],{duration:560});
     for(const bar of feature?.querySelectorAll('.customer-meter>span')||[])play(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:620});
    }else if(kind==='gain'){
     const badge=panel.querySelector('.customer-gain');if(!badge)return;

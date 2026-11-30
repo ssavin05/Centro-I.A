@@ -2,11 +2,17 @@
 
 Este seguimiento permite continuar el trabajo sin confundir pantallas implementadas con funciones validadas en producción. Corte del 29 de noviembre de 2026. Las entradas anteriores conservan su contexto.
 
+## Inicio de Usuario 3.9 · 29 de noviembre de 2026
+
+El inicio relaciona el premio elegido con los puntos de una visita confirmada. Según el negocio seleccionado, destaca un premio por recoger, una cita próxima, un reto alcanzable, una promoción vigente o los puntos por visita. La tarjeta conserva los controles de llegada y salida. La luz azul y los arcos enmarcan el premio, el dorado identifica la acción y el color de la tarjeta lateral cambia con el tipo de actividad.
+
+Pasaron las 132 pruebas locales y la construcción. La vista aislada se abre con `node scripts/review-39.mjs` y usa datos sintéticos en el puerto 4183. Se comprobó el inicio en escritorio, móvil y tablet, el negocio seleccionado visible en la tira y la apertura del calendario con foco en el título. La recomendación usa las fechas y estados devueltos por el servidor. El piloto con cuentas reales y el correo a destinatarios fuera del equipo siguen pendientes.
+
 ## Confirmación y reenvío 3.8.2 · 29 de noviembre de 2026
 
 Al registrar una cuenta pendiente, la página muestra «Revisa tu correo». El reenvío se abre también desde el acceso y desde un enlace de confirmación vencido. Usa la misma ruta de GitHub Pages que el registro y conserva la protección contra pulsaciones repetidas y esperas bloqueadas. [Guía de confirmación y correo](CONFIRMAR-CORREO.md)
 
-Las 28 pruebas de acceso y la construcción local pasaron. Las dos pruebas que requieren un servidor local se verifican en GitHub Actions. El SMTP personalizado y la entrega real a destinatarios externos siguen pendientes.
+GitHub Actions aprobó las 129 pruebas y la comprobación de PostgreSQL. GitHub Pages publicó la versión mediante el PR #4. El control público verificó los 47 recursos. En navegador se comprobaron el formulario de reenvío, la validación a 390 px y el tratamiento de un enlace vencido simulado. El SMTP personalizado y la entrega a destinatarios externos siguen pendientes.
 
 ## Corrección de acceso 3.8.1 · 27 de noviembre de 2026
 

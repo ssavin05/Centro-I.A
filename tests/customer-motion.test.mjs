@@ -17,7 +17,7 @@ test('movimiento reducido, pestaña oculta y panel oculto evitan animación sin 
 });
 test('una entrada nueva sustituye la anterior y limpiar identidad invalida el frame pendiente',()=>{
  const h=harness();h.motion.hero();const old=[...h.frames.values()][0];h.motion.hero();assert.equal(h.frames.size,1);h.motion.stop();old();h.flush();assert.equal(h.animations.length,0);
- h.motion.hero();h.flush();assert.equal(h.animations.length,3);h.motion.stop();assert.ok(h.animations.every(a=>a.animation.cancelled));
+ h.motion.hero();h.flush();assert.equal(h.animations.length,4);h.motion.stop();assert.ok(h.animations.every(a=>a.animation.cancelled));
 });
 test('los resultados se animan de forma acotada y se cancelan al ocultar la pestaña o reducir movimiento',()=>{
  const h=harness();h.motion.rewards();h.flush();assert.equal(h.animations.length,3);assert.ok(h.animations.every(a=>a.options.duration+a.options.delay<=350));
