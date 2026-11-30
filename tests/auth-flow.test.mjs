@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {pageHarness, settle} from './helpers/browser.mjs';
 
 const signupValues = {name: 'Ana Rivera', email: 'ana@example.test', password: 'UnaClaveLarga123', 'password-confirm': 'UnaClaveLarga123'};
+const signupRedirect = 'https://example.test/Centro-I.A/auth.html?mode=login&flow=signup';
 
 test('registro Usuario guarda la intención inicial y solicita confirmación', async () => {
   let payload;
@@ -11,8 +12,8 @@ test('registro Usuario guarda la intención inicial y solicita confirmación', a
   await page.submit();
   assert.equal(payload.options.data.account_type, 'user');
   assert.equal(payload.options.data.name, 'Ana Rivera');
-  assert.equal(payload.options.emailRedirectTo, 'https://example.test/Centro-I.A/auth.html?mode=login');
-  assert.match(page.element('availability').textContent, /confirmar tu cuenta/);
+  assert.equal(payload.options.emailRedirectTo, signupRedirect);
+  assert.match(page.element('availability').textContent, /correo|confirmación/i);
   assert.deepEqual(page.navigations, []);
 });
 
@@ -43,13 +44,13 @@ test('inicio de sesión dirige al espacio y oculta campos de registro', async ()
   assert.deepEqual(page.navigations, ['workspace.html']);
 });
 
-test('fallo del proveedor no presenta éxito y permite reintentar', async () => {
-  const page = pageHarness('auth.js', {client: {auth: {signUp: async () => ({error: {code: 'over_email_send_rate_limit'}})}}});
+test('fallo del proveedor no presenta éxito y permite corregir la dirección', async () => {
+  const page = pageHarness('auth.js', {client: {auth: {signUp: async () => ({error: {code: 'email_address_not_authorized'}})}}});
   page.set(signupValues);
   await page.submit();
-  assert.match(page.element('form-error').textContent, /límite/);
+  assert.match(page.element('form-error').textContent, /dirección|correo/i);
   assert.equal(page.element('availability').hidden, true);
-  assert.equal(page.element('submit-auth').disabled, false);
+  assert.equal(page.element('email').disabled, false);
 });
 
 test('sesión persistente abre el espacio', async () => {
@@ -66,7 +67,8 @@ test('doble envío produce una sola petición mientras está pendiente', async (
   await page.submit();
   assert.equal(calls,1);assert.equal(page.element('submit-auth').disabled,true);
   finish({data:{session:null},error:null});await first;
-  assert.equal(page.element('submit-auth').disabled,false);
+  assert.equal(page.element('auth-form').getAttribute('aria-busy'),'false');
+  assert.equal(page.element('email').disabled,false);
 });
 
 test('credenciales incorrectas no navegan y muestran recuperación', async () => {
@@ -197,6 +199,116 @@ test('inicio de sesión bloqueado termina con una acción de recuperación y con
 test('inicialización bloqueada no deja el acceso deshabilitado para siempre',async()=>{
  const page=pageHarness('auth.js',{search:'?mode=login',authTimeoutMs:15,client:{auth:{getSession:()=>new Promise(()=>{})}}});await new Promise(resolve=>setTimeout(resolve,30));assert.equal(page.element('submit-auth').disabled,false);assert.equal(page.element('submit-auth').textContent,'Recargar acceso');await page.submit();assert.deepEqual(page.navigations,['reload']);
 });
-test('registro aceptado sin sesión mantiene el paso de confirmar correo visible y enfocado',async()=>{
- const page=pageHarness('auth.js',{client:{auth:{signUp:async()=>({data:{session:null},error:null})}}});page.set(signupValues);await page.submit();assert.equal(page.element('availability').hidden,false);assert.match(page.element('availability').textContent,/antes de iniciar sesión/);assert.match(page.element('availability').textContent,/spam/);assert.equal(page.element('password').value,'');assert.deepEqual(page.navigations,[]);
+test('registro aceptado sin sesión abre el paso de confirmar correo y borra ambas contraseñas', async () => {
+  const page = pageHarness('auth.js', {client: {auth: {signUp: async () => ({data: {session: null}, error: null})}}});
+  page.set(signupValues);
+  await page.submit();
+
+  assert.match(page.element('auth-title').textContent, /revisa tu correo/i);
+  assert.equal(page.element('availability').hidden, false);
+  assert.match(page.element('availability').textContent, /correo|confirmación/i);
+  assert.equal(page.element('email').value, signupValues.email);
+  assert.equal(page.element('email').disabled, false);
+  for (const field of ['password', 'password-confirm']) {
+    assert.equal(page.element(field).value, '');
+    assert.equal(page.element(field).disabled, true);
+  }
+  assert.equal(page.element('field-password').hidden, true);
+  assert.equal(page.element('field-confirm').hidden, true);
+  assert.deepEqual(page.navigations, []);
+});
+
+test('login ofrece la confirmación y conserva el correo si el servidor indica que falta verificarlo', async () => {
+  const page = pageHarness('auth.js', {search: '?mode=login', client: {auth: {
+    signInWithPassword: async () => ({error: {code: 'email_not_confirmed'}}),
+    resend() {assert.fail('No se debe solicitar un correo sin una acción explícita');},
+  }}});
+  await settle();
+  assert.equal(page.element('confirm-link').hidden, false);
+  page.set(signupValues);
+  await page.submit();
+
+  assert.match(page.element('auth-title').textContent, /revisa tu correo/i);
+  assert.match(page.element('form-error').textContent, /confirm/i);
+  assert.equal(page.element('email').value, signupValues.email);
+  assert.equal(page.element('password').value, '');
+  assert.deepEqual(page.navigations, []);
+});
+
+test('reenviar usa solo el correo y un enlace del proyecto, sin volver a registrar la cuenta', async () => {
+  let payload;
+  let calls = 0;
+  const page = pageHarness('auth.js', {search: '?mode=confirm', client: {auth: {
+    resend: async value => {calls++;payload = value;return {data: {}, error: null};},
+    signUp() {assert.fail('El reenvío no debe crear una cuenta');},
+  }}});
+  await settle();
+  assert.equal(page.element('field-password').hidden, true);
+  await page.submit();
+  assert.equal(payload, undefined);
+  assert.match(page.element('form-error').textContent, /correo electrónico válido/i);
+
+  page.set({email: '  ana@example.test  ', password: signupValues.password});
+  await page.submit();
+  assert.deepEqual(JSON.parse(JSON.stringify(payload)), {
+    type: 'signup', email: signupValues.email, options: {emailRedirectTo: signupRedirect},
+  });
+  assert.equal(page.element('availability').hidden, false);
+  assert.match(page.element('availability').textContent, /si hay|si existe|si .* pendiente/i);
+  assert.doesNotMatch(page.element('availability').textContent, /entregado|enviado con éxito/i);
+  assert.deepEqual(page.navigations, []);
+
+  await page.submit();
+  assert.equal(calls, 1);
+  assert.match(page.element('form-error').textContent, /espera/i);
+});
+
+test('un enlace de confirmación de registro vencido ofrece reenviar sin pasar a recuperar contraseña', async () => {
+  const page = pageHarness('auth.js', {
+    search: '?mode=login&flow=signup', hash: '#error=access_denied&error_code=otp_expired',
+  });
+  await settle();
+
+  assert.match(page.element('auth-title').textContent, /revisa tu correo/i);
+  assert.match(page.element('form-error').textContent, /venció|vencido|expir/i);
+  assert.equal(page.element('field-email').hidden, false);
+  assert.equal(page.element('field-password').hidden, true);
+  assert.deepEqual(page.navigations, []);
+});
+
+test('un reenvío pendiente ignora otro envío y una respuesta tardía después del tiempo límite', async () => {
+  let calls = 0;
+  let finish;
+  const page = pageHarness('auth.js', {search: '?mode=confirm', authTimeoutMs: 100, client: {auth: {
+    resend() {
+      calls++;
+      return new Promise(resolve => {finish = resolve;});
+    },
+  }}});
+  page.set({email: signupValues.email});
+  const pending = page.submit();
+  await settle();
+  assert.equal(page.element('submit-auth').disabled, true);
+  await page.submit();
+  assert.equal(calls, 1);
+
+  await pending;
+  assert.equal(page.element('submit-auth').textContent, 'Recargar acceso');
+  assert.equal(page.element('auth-form').getAttribute('aria-busy'), 'false');
+  assert.equal(page.element('availability').hidden, true);
+  finish({error: null});
+  await settle();
+  assert.equal(page.element('availability').hidden, true);
+  assert.deepEqual(page.navigations, []);
+});
+
+test('el límite de correos del proveedor indica que hay que esperar y no afirma un reenvío', async () => {
+  const page = pageHarness('auth.js', {search: '?mode=confirm', client: {auth: {
+    resend: async () => ({error: {status: 429, code: 'over_email_send_rate_limit'}}),
+  }}});
+  page.set({email: signupValues.email});
+  await page.submit();
+  assert.match(page.element('form-error').textContent, /límite|espera/i);
+  assert.equal(page.element('availability').hidden, true);
+  assert.equal(page.element('submit-auth').disabled, false);
 });

@@ -1,10 +1,16 @@
 # Estado del desarrollo de Centro I.A.
 
-Este seguimiento permite continuar el trabajo sin confundir pantallas implementadas con funciones validadas en producción. Corte actual: 27 de noviembre de 2026; se conserva el historial anterior.
+Este seguimiento permite continuar el trabajo sin confundir pantallas implementadas con funciones validadas en producción. Corte del 29 de noviembre de 2026. Las entradas anteriores conservan su contexto.
+
+## Confirmación y reenvío 3.8.2 · 29 de noviembre de 2026
+
+Al registrar una cuenta pendiente, la página muestra «Revisa tu correo». El reenvío se abre también desde el acceso y desde un enlace de confirmación vencido. Usa la misma ruta de GitHub Pages que el registro y conserva la protección contra pulsaciones repetidas y esperas bloqueadas. [Guía de confirmación y correo](CONFIRMAR-CORREO.md)
+
+Las 28 pruebas de acceso y la construcción local pasaron. Las dos pruebas que requieren un servidor local se verifican en GitHub Actions. El SMTP personalizado y la entrega real a destinatarios externos siguen pendientes.
 
 ## Corrección de acceso 3.8.1 · 27 de noviembre de 2026
 
-Registro/login con respuesta bloqueada tienen límite de espera y recarga explícita; el timeout HTTP cubre el cuerpo Auth. Errores y confirmación reciben foco; sesión y perfil bloqueados también terminan con recuperación.124pruebas completas y prueba visual de bloqueo20segundos aprobadas. La prueba pública de credenciales inválidas devuelve error y libera el formulario; acceso válido del titular y correo entregado siguen por validar. Sin cambios de configuración/RLS ni cuentas de prueba de producción. Detalle en ACCESO-3.8.1.md. Publicación tras CI/Pages y control público.
+Registro/login con respuesta bloqueada tienen límite de espera y recarga explícita; el timeout HTTP cubre el cuerpo Auth. Errores y confirmación reciben foco; sesión y perfil bloqueados también terminan con recuperación.124pruebas completas y prueba visual de bloqueo20segundos aprobadas. La prueba pública de credenciales inválidas devuelve error y libera el formulario; acceso válido del titular y correo entregado siguen por validar. Lectura del panel privado: Site URL y redirect de GitHub Pages correctos; custom SMTP desactivado. El proveedor predeterminado restringe los destinatarios al equipo; el registro público por otros correos necesita SMTP. No se modificó configuración/RLS ni se crearon cuentas de prueba en producción. PR #3 integrado (0cba1981); CI, PostgreSQL, Pages y control público aprobados.47/47recursos coinciden por SHA256 y cinco rutas privadas responden404. Prueba pública posterior: credenciales inválidas devuelven error, foco en alerta, aria-busy=false y botón habilitado, sin errores de consola. Registro público pendiente de SMTP. Detalle en ACCESO-3.8.1.md.
 
 ## Experiencia dinámica 3.8 · 27 de noviembre de 2026
 
